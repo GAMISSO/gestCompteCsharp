@@ -13,6 +13,7 @@ public class CompteDetailsViewModel
     public decimal TotalDeposits { get; set; }
     public decimal TotalWithdrawals { get; set; }
     public int TotalTransactions { get; set; }
-    public string NumeroRecherche { get; set; }
+    public string? NumeroRecherche { get; set; }
+
 }
 }

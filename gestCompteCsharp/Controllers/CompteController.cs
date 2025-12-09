@@ -85,13 +85,13 @@ public class CompteController : Controller
     // POST → redirection GET Index()
     // =============================
     [HttpPost]
-    public IActionResult Recherche(string numero)
+    public IActionResult Index(string numero)
     {
         if (string.IsNullOrWhiteSpace(numero))
             return RedirectToAction(nameof(Index));
 
-        // Requête GET avec paramètres
         return RedirectToAction(nameof(Index), new { numero = numero.Trim(), page = 1, filter = "All" });
     }
+
 }
 }

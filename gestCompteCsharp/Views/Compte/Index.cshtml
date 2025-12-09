@@ -1,117 +1,140 @@
-﻿@model CompteDetailsViewModel
-@using Models
+﻿@model Models.CompteDetailsViewModel
 @{
-    ViewData["Title"] = "Détails du compte";
+    ViewData["Title"] = "Recherche compte";
 }
 
-<div class="p-6">
+<div class="container py-4">
+    <h1 class="h3 mb-3">Rechercher un compte</h1>
 
-    <!-- FORMULAIRE DE RECHERCHE -->
-    <form method="post" asp-action="Recherche" class="mb-4">
-        <label class="block mb-1">Numéro de compte</label>
-        <div class="flex space-x-2">
-            <input name="numero" required class="border p-2 rounded w-64"
-                   value="@Model?.NumeroRecherche" />
-            <button type="submit" class="px-3 py-2 bg-blue-600 text-white rounded">OK</button>
-        </div>
+    <form asp-action="Index" method="post" class="mb-3 d-flex">
+        <input name="numero" class="form-control me-2" placeholder="Numéro de compte (ex: C100001)" value="@Model?.NumeroRecherche" />
+        <button class="btn btn-primary" type="submit">Rechercher</button>
     </form>
 
-    <!-- SI COMPTE NON TROUVÉ -->
-    @if (Model.Compte == null)
+    @if (TempData["NotFound"] != null)
     {
-        <div class="text-red-600 font-semibold">
-            @TempData["NotFound"]
-        </div>
-        <div class="mt-4 text-gray-600 italic">
-            Entrez un numéro pour afficher les détails du compte.
-        </div>
-        return; // On arrête l'affichage là
+        <div class="alert alert-warning">@TempData["NotFound"]</div>
     }
 
-    <!-- SI COMPTE TROUVÉ : AFFICHAGE COMPLET -->
-    <div class="grid grid-cols-3 gap-6 mt-4">
-        <div class="border rounded p-4">
-            <h3 class="font-semibold">Informations du compte</h3>
-            <p><strong>N°:</strong> @Model.Compte.Numero</p>
-            <p><strong>Titulaire:</strong> @Model.Compte.Titulaire</p>
-            <p><strong>Type:</strong> @Model.Compte.Type</p>
-            <p><strong>Solde:</strong>
-                <span class="text-green-600 font-bold">
-                    @Model.Compte.Solde.ToString("N0") FCFA
-                </span>
+    @if (Model?.Compte == null)
+    {
+        <div class="card p-3">
+            <p class="mb-0">Saisissez un numéro de compte et cliquez sur Rechercher pour afficher les détails.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card p-3">
+                    <h5>Informations du compte</h5>
+                    <p><strong>N° Compte:</strong> @Model.Compte.Numero</p>
+                    <p><strong>Titulaire:</strong> @Model.Compte.Titulaire</p>
+                    <p><strong>Type:</strong> @Model.Compte.Type</p>
+                    <p><strong>Solde actuel:</strong> @String.Format("{0:N0} FCFA", Model.Compte.Solde)</p>
+                    <p><strong>Date de création:</strong> @Model.Compte.DateCreation.ToShortDateString()</p>
+                    <p><strong>Statut:</strong> @Model.Compte.Statut</p>
+                    @if (Model.Compte.DateDeblocage != null)
+                    {
+                        <p><strong>Date déblocage:</strong> @Model.Compte.DateDeblocage?.ToShortDateString()</p>
+                    }
+                    <div class="mt-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Compte.Id" class="btn btn-sm btn-secondary">Modifier</a>
+                        <form asp-action="Delete" asp-route-id="@Model.Compte.Id" method="post" style="display:inline" onsubmit="return confirm('Supprimer ce compte ?');">
+                            <button class="btn btn-sm btn-danger">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5>Historique des transactions</h5>
+
+                        <div>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-numero="@Model.Compte.Numero" asp-route-page="1" asp-route-filter="All">Tous</a>
+                            <a class="btn btn-sm btn-outline-success" asp-action="Index" asp-route-numero="@Model.Compte.Numero" asp-route-page="1" asp-route-filter="Depot">Dépôts</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Index" asp-route-numero="@Model.Compte.Numero" asp-route-page="1" asp-route-filter="Retrait">Retraits</a>
+                        </div>
+                    </div>
+
+                    @if (Model.Transactions == null || !Model.Transactions.Any())
+                    {
+                        <div class="alert alert-info">Aucune transaction à afficher.</div>
+                    }
+                    else
+                    {
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th class="text-end">Montant</th>
+                                    <th class="text-end">Solde après</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var tx in Model.Transactions)
+                                {
+                                    <tr>
+                                        <td>@tx.Code</td>
+                                        <td>@tx.Date.ToShortDateString()</td>
+                                        <td>@tx.Type</td>
+                                        <td class="text-end">@String.Format("{0:N0} FCFA", tx.Montant)</td>
+                                        <td class="text-end">@String.Format("{0:N0} FCFA", tx.SoldeApres)</td>
+                                        <td>@tx.Description</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small>Total dépôts: <strong class="text-success">@String.Format("{0:N0} FCFA", Model.TotalDeposits)</strong></small>
+                            <br />
+                            <small>Total retraits: <strong class="text-danger">@String.Format("{0:N0} FCFA", Model.TotalWithdrawals)</strong></small>
+                        </div>
+
+                        <nav>
+                            <ul class="pagination mb-0">
+                                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-numero="@Model.Compte.Numero" asp-route-page="@(Model.Page-1)" asp-route-filter="@Model.Filter">Précédent</a>
+                                </li>
+                                @for (int p = 1; p <= Model.TotalPages; p++)
+                                {
+                                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                                        <a class="page-link" asp-action="Index" asp-route-numero="@Model.Compte.Numero" asp-route-page="@p" asp-route-filter="@Model.Filter">@p</a>
+                                    </li>
+                                }
+                                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-numero="@Model.Compte.Numero" asp-route-page="@(Model.Page+1)" asp-route-filter="@Model.Filter">Suivant</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="border rounded-lg p-4 shadow mt-3">
+            <h3 class="font-semibold text-lg mb-2">Statistiques</h3>
+
+            <p><strong>Total des dépôts :</strong>
+                <span class="text-green-600 font-bold">@String.Format("{0:N0} FCFA", Model.TotalDeposits)</span>
             </p>
-            <p><strong>Date création:</strong> @Model.Compte.DateCreation.ToShortDateString()</p>
-            <p><strong>Statut:</strong> @Model.Compte.Statut</p>
+
+            <p><strong>Total des retraits :</strong>
+                <span class="text-red-600 font-bold">@String.Format("{0:N0} FCFA", Model.TotalWithdrawals)</span>
+            </p>
+
+            <p><strong>Nombre de transactions :</strong> @Model.TotalTransactions</p>
+
+            <p><strong>Dernière transaction :</strong> @Model.Transactions.FirstOrDefault()?.Date.ToShortDateString()</p>
         </div>
+    }
 
-        <div class="col-span-2 border rounded p-4">
-            <div class="flex justify-between items-center">
-                <h3 class="font-semibold">Historique des transactions</h3>
-
-                <form method="get" asp-action="Index" class="flex items-center space-x-2">
-                    <input type="hidden" name="numero" value="@Model.Compte.Numero" />
-                    <label>Filtre:</label>
-                    <select name="filter" onchange="this.form.submit()" class="border p-1 rounded">
-                        <option value="All" selected="@(Model.Filter == "All")">Tous</option>
-                        <option value="Depot" selected="@(Model.Filter == "Depot")">Dépôt</option>
-                        <option value="Retrait" selected="@(Model.Filter == "Retrait")">Retrait</option>
-                    </select>
-                </form>
-            </div>
-
-            <table class="w-full mt-3">
-                <thead class="bg-gray-100">
-                    <tr>
-                        <th class="p-2">ID</th>
-                        <th class="p-2">Date</th>
-                        <th class="p-2">Type</th>
-                        <th class="p-2">Montant</th>
-                        <th class="p-2">Solde</th>
-                        <th class="p-2">Desc</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @foreach (var tx in Model.Transactions)
-                {
-                    <tr class="border-b">
-                        <td class="p-2">@tx.Code</td>
-                        <td class="p-2">@tx.Date.ToShortDateString()</td>
-                        <td class="p-2">@tx.Type</td>
-                        <td class="p-2">
-                            @(tx.Type == TypeTransaction.Depot ? "+" : "-")
-                            @tx.Montant.ToString("N0") FCFA
-                        </td>
-                        <td class="p-2">@tx.SoldeApres.ToString("N0")</td>
-                        <td class="p-2">@tx.Description</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-
-            <div class="mt-3 flex justify-center items-center space-x-2">
-                @if (Model.Page > 1)
-                {
-                    <a asp-action="Index" asp-route-numero="@Model.Compte.Numero"
-                       asp-route-page="@(Model.Page - 1)" asp-route-filter="@Model.Filter"
-                       class="px-3 py-1 border rounded">Précédent</a>
-                }
-
-                <span>Page @Model.Page / @Model.TotalPages</span>
-
-                @if (Model.Page < Model.TotalPages)
-                {
-                    <a asp-action="Index" asp-route-numero="@Model.Compte.Numero"
-                       asp-route-page="@(Model.Page + 1)" asp-route-filter="@Model.Filter"
-                       class="px-3 py-1 border rounded">Suivant</a>
-                }
-            </div>
-        </div>
-    </div>
-
-    <div class="mt-6 border rounded p-4 w-1/3">
-        <h3 class="font-semibold">Statistiques</h3>
-        <p><strong>Total dépôts :</strong> @Model.TotalDeposits.ToString("N0") FCFA</p>
-        <p><strong>Total retraits :</strong> @Model.TotalWithdrawals.ToString("N0") FCFA</p>
-        <p><strong>Nb transactions :</strong> @Model.TotalTransactions</p>
-    </div>
 </div>
