@@ -4,26 +4,11 @@ using Models;
 using Data;
 using System;
 using System.Linq;
-using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add DB (adjust connection string)
-var defaultConn = builder.Configuration.GetConnectionString("DefaultConnection");
-if (!string.IsNullOrWhiteSpace(defaultConn) && defaultConn.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-{
-    // Use MySQL (Pomelo.EntityFrameworkCore.MySql). Ensure your connection string is like:
-    // "Server=localhost;Database=banque;User=root;Password=yourpwd;"
-    builder.Services.AddDbContext<DataContext>(options =>
-        options.UseMySql(defaultConn, ServerVersion.AutoDetect(defaultConn)));
-}
-else
-{
-    // Fallback to SQLite for local development when no MySQL connection string is configured
-    var sqliteConn = defaultConn ?? "Data Source=banque.db";
-    builder.Services.AddDbContext<DataContext>(options =>
-        options.UseSqlite(sqliteConn));
-}
+// Add DbContext - configuration is handled in DataContext.OnConfiguring
+builder.Services.AddDbContext<DataContext>();
 
 builder.Services.AddControllersWithViews();
 
@@ -88,7 +73,7 @@ static void SeedDatabase(DataContext db)
             var tx = new Transaction
             {
                 Code = $"T{compte.Id:00}{t:000}",
-                Date = DateTime.Today.AddDays(-t * (compte.Id)), 
+                Date = DateTime.Today.AddDays(-t * (compte.Id)),
                 Type = isDepot ? TypeTransaction.Depot : TypeTransaction.Retrait,
                 Montant = amount,
                 SoldeApres = running,

@@ -24,8 +24,12 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29tcHRlXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/C\#/gestCompteCsharp/gestCompteCsharp/Views/Compte/Privacy.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29tcHRlXFByaXZhY3kuY3NodG1s
+[D:/C\#/gestCompteCsharp/gestCompteCsharp/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C\#/gestCompteCsharp/gestCompteCsharp/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/C\#/gestCompteCsharp/gestCompteCsharp/Views/Shared/Error.cshtml]

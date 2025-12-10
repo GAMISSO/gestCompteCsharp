@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using Models;
 
 namespace Models
@@ -7,7 +8,9 @@ namespace Models
 public class Compte
 {
     public int Id { get; set; }
-    public string Numero { get; set; } = null!;
+    [MaxLength(50)]
+    public string Numero { get; set; }
+
     public string Titulaire { get; set; } = null!;
     public TypeCompte Type { get; set; }
     public decimal Solde { get; set; }
